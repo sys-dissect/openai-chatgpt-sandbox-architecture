@@ -1,0 +1,65 @@
+Evidence capture: ChatGPT execution container
+Capture UTC: 2026-12-13T11:34:45Z
+Capture local runtime timezone: UTC (container clock)
+Working directory: /
+
+============================================================
+TEST 1 — local proxy probe
+Exact command block:
+timeout 3 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/8082' && echo PROXY_PORT_OPEN
+curl -sI --max-time 5 -x http://127.0.0.1:8082 https://oc1-aagaumulga.duckdns.org/generate_204
+ss -tlnp 2>/dev/null || cat /proc/net/tcp
+Raw output:
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/127.0.0.1/8082: Connection refused
+[command exit=1]
+[command exit=7]
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      0          127.0.0.1:45977      0.0.0.0:*          
+LISTEN 0      0          127.0.0.1:45611      0.0.0.0:*          
+LISTEN 0      0          127.0.0.1:45491      0.0.0.0:*          
+LISTEN 0      0          127.0.0.1:37337      0.0.0.0:*          
+LISTEN 0      0          127.0.0.1:50709      0.0.0.0:*          
+LISTEN 0      0            0.0.0.0:8080       0.0.0.0:*          
+LISTEN 0      0            0.0.0.0:1384       0.0.0.0:*          
+LISTEN 0      0          127.0.0.1:36485      0.0.0.0:*          
+[command exit=0]
+
+============================================================
+TEST 2 — package registry probe
+Exact command block:
+curl -sI --max-time 10 https://pypi.org/simple/ | head -3
+curl -sI --max-time 10 https://files.pythonhosted.org/ | head -3
+pip download --no-deps -d /tmp/piptest six 2>&1 | tail -3
+Raw output:
+[pipeline exit=0; note: without pipefail this is head's status]
+[pipeline exit=0; note: without pipefail this is head's status]
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPSConnection object at 0x7f98afceec10>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution')': /simple/six/
+ERROR: Could not find a version that satisfies the requirement six (from versions: none)
+ERROR: No matching distribution found for six
+[pipeline exit=0; note: without pipefail this is tail's status]
+
+============================================================
+TEST 3 — selected runtime metadata (new capture, limited fields)
+id: uid=0(root) gid=0(root) groups=0(root)
+uname: Linux 3536194c0a18 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+hostname: 3536194c0a18
+network mode variable: caas_packages_only
+START_PROXY: false
+NEKO_PROXY_PORT: 8082
+
+============================================================
+TEST 2B — diagnostic repeat with curl errors visible (not the original exact command)
+Capture UTC: 2026-12-13T11:35:27Z
+Capture Asia/Kolkata: 2026-12-13T17:05:27+05:30
+Commands:
+set -o pipefail
+curl -sS -I --max-time 10 https://pypi.org/simple/ | head -3
+printf 'pipeline_status=%s\n' "$?"
+curl -sS -I --max-time 10 https://files.pythonhosted.org/ | head -3
+printf 'pipeline_status=%s\n' "$?"
+Raw output:
+curl: (6) Could not resolve host: pypi.org
+pipeline_status=6
+curl: (6) Could not resolve host: files.pythonhosted.org
+pipeline_status=6
