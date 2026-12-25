@@ -7,7 +7,7 @@ Working directory: /
 TEST 1 — local proxy probe
 Exact command block:
 timeout 3 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/8082' && echo PROXY_PORT_OPEN
-curl -sI --max-time 5 -x http://127.0.0.1:8082 https://oc1-aagaumulga.duckdns.org/generate_204
+curl -sI --max-time 5 -x http://127.0.0.1:8082 https://<derp-endpoint>/generate_204
 ss -tlnp 2>/dev/null || cat /proc/net/tcp
 Raw output:
 bash: connect: Connection refused
