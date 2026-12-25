@@ -2,7 +2,7 @@
 
 ## Executive summary
 
-No usable route from the ChatGPT execution container to the user's DERP endpoint (`https://oc1-aagaumulga.duckdns.org`, public IP supplied as `80.225.251.133`) has been demonstrated. The latest direct tests show ordinary DNS resolution failure for PyPI endpoints. Earlier tests reportedly showed direct TCP/UDP failures and DNS failures for multiple external destinations. Tailcat's local TLS fixture testing established protocol-selection behavior only; it did not establish a successful DERP handshake or real network reachability.
+No usable route from the ChatGPT execution container to the user's DERP endpoint (`https://<derp-endpoint>`, public IP supplied as `<derp-ip>`) has been demonstrated. The latest direct tests show ordinary DNS resolution failure for PyPI endpoints. Earlier tests reportedly showed direct TCP/UDP failures and DNS failures for multiple external destinations. Tailcat's local TLS fixture testing established protocol-selection behavior only; it did not establish a successful DERP handshake or real network reachability.
 
 The most useful configuration clue is the previously observed environment setting `NETWORK=caas_packages_only`, alongside `START_PROXY=false`. This is consistent with restricted egress, but the variable alone does not prove the actual enforcement mechanism.
 
@@ -16,7 +16,7 @@ Command tested:
 
 ```sh
 timeout 3 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/8082' && echo PROXY_PORT_OPEN
-curl -sI --max-time 5 -x http://127.0.0.1:8082 https://oc1-aagaumulga.duckdns.org/generate_204
+curl -sI --max-time 5 -x http://127.0.0.1:8082 https://<derp-endpoint>/generate_204
 ss -tlnp 2>/dev/null || cat /proc/net/tcp
 ```
 
@@ -91,8 +91,8 @@ These are historical results summarized from earlier turns, not freshly re-run d
 - Gateway MAC was reported as `76:43:70:38:7a:a5`.
 - Route to `1.1.1.1` reportedly selected the gateway via `eth0`.
 - `/etc/resolv.conf` reportedly named `168.63.129.16` as resolver.
-- DNS lookups reportedly failed for `tailcat.dev`, `derpmap.tailscale.com`, `example.com`, `google.com`, `github.com`, `oc1-aagaumulga.duckdns.org`, `deb.debian.org`, `pypi.org`, `files.pythonhosted.org`, `registry.npmjs.org`, and `proxy.golang.org`.
-- Direct TCP connection attempts reportedly failed with `ECONNREFUSED` to `1.1.1.1:443`, `8.8.8.8:443`, `93.184.216.34:443`, `140.82.121.4:443`, `80.225.251.133:443`, and several gateway ports.
+- DNS lookups reportedly failed for `tailcat.dev`, `derpmap.tailscale.com`, `example.com`, `google.com`, `github.com`, `<derp-endpoint>`, `deb.debian.org`, `pypi.org`, `files.pythonhosted.org`, `registry.npmjs.org`, and `proxy.golang.org`.
+- Direct TCP connection attempts reportedly failed with `ECONNREFUSED` to `1.1.1.1:443`, `8.8.8.8:443`, `93.184.216.34:443`, `140.82.121.4:443`, `<derp-ip>:443`, and several gateway ports.
 - UDP DNS probes to `1.1.1.1`, `8.8.8.8`, and `168.63.129.16` reportedly timed out.
 - No proxy environment variables were reported. `START_PROXY=false` and `NEKO_PROXY_PORT=8082` were present; the later direct check confirmed port 8082 was not listening.
 - `NETWORK=caas_packages_only` was subsequently found in the process environment. This is a configuration clue, not proof that a package-only route is functional.
