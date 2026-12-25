@@ -2,7 +2,7 @@
 # Optional direct test of the user-supplied DERP hostname. Does not use a proxy.
 # The IP is informational; DNS is tested first. No port scanning is performed.
 set -u
-HOST=oc1-aagaumulga.duckdns.org
+HOST=<derp-endpoint>
 printf 'Host: %s\n' "$HOST"
 printf '\n===== resolver =====\n'
 getent ahosts "$HOST" 2>&1 | head -10 || true
